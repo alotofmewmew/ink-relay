@@ -21,6 +21,7 @@ When changing dependencies, inspect `npm.cmd audit` and the lockfile diff. Keep 
 
 1. Review the staged diff. Use synthetic sketches and remove personal details. Never include a pairing URL, real screenshots, the data directory, generated bundles or a local Codex profile.
 2. In a Git checkout, run `npm.cmd run check:source` after staging. This checks the files in the Git index, including paths, common credential patterns and the npm registry. It does not check previous commits or replace manual review.
-3. If you add a new source path, update the rules in [the source check](scripts/check-source.mjs) deliberately. Keep binary releases separate until the [third-party review](THIRD_PARTY_NOTICES.md) is complete.
+3. The four [illustrations](docs/illustrations.md) are checked by path and SHA-256. Review any replacement for private content before updating its digest in [the source check](scripts/check-source.mjs). Keep the general image exclusion in place.
+4. Keep binary releases separate until the [third-party review](THIRD_PARTY_NOTICES.md) is complete.
 
 For an overview of the code, see [the code map](docs/architecture.md). Please keep drawing and local saving usable without Codex.

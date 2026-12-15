@@ -4,6 +4,10 @@
 
 I use Ink Relay to explain changes that are easier to draw than to type. I send a screenshot from Windows to an iPad, mark it up in Safari, then ask Codex to look at the sketch. You can also start with a blank canvas.
 
+![Codex sends two designs to the iPad. On the tablet, the user chooses the lighthouse and sketches two gulls to show what to add.](docs/images/04-iterate.png)
+
+[See all four examples](docs/illustrations.md) · Pair the iPad, read a live sketch, mark up a screenshot and review design options.
+
 This is a small personal tool. You're welcome to try it or reuse parts of it. The interface is in Simplified Chinese. Drawing, exchanging pictures and saving sketches work without Codex.
 
 > **Use a trusted private network.** The Windows tray app listens on private IPv4 interfaces and uses unencrypted HTTP. A paired device can browse saved sketches, see recent project and conversation names, and place images in conversations. Keep the service off the public internet.

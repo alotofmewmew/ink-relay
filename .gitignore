@@ -9,6 +9,10 @@ dist/
 test-results/
 .playwright/
 *.png
+!/docs/images/01-pairing.png
+!/docs/images/02-live-sketch.png
+!/docs/images/03-annotate.png
+!/docs/images/04-iterate.png
 *.excalidraw
 *.sqlite*
 *.pem
