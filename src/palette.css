@@ -1,0 +1,195 @@
+.color-ring {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#ff5050, #ffcb18, #29c85e, #00bfd4, #3569ff, #992cf4, #ff5050);
+}
+.color-ring::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 2px solid white;
+  border-radius: inherit;
+  background: var(--ink, white);
+}
+main .excalidraw div:has(> .more-colors) {
+  position: relative;
+}
+main .excalidraw button.more-colors {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding: 2px 5px;
+  font:
+    500 12px/21px system-ui,
+    sans-serif;
+  border-radius: 6px;
+  border: 0;
+  background: none;
+  color: #2658dc;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+main .excalidraw button.more-colors:hover {
+  background: #edf2ff;
+}
+.palette {
+  margin-top: 12px;
+}
+.palette .paint-target,
+.palette form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.palette .paint-target {
+  margin-bottom: 14px;
+}
+.palette .paint-target button {
+  flex: 1;
+  padding: 5px;
+  border-color: var(--border);
+}
+.palette .paint-target button[aria-pressed="true"] {
+  color: #214dcc;
+  border-color: #a5baff;
+  background: #eff4ff;
+}
+.palette .paint-target button:last-child {
+  flex: 0 0 auto;
+  padding-inline: 10px;
+}
+.color-sample {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px #17254a20;
+}
+.color-sample:not([style]),
+.color-sample[style*="transparent"] {
+  background: repeating-conic-gradient(#dfe3eb 0% 25%, white 25% 50%) 50% / 10px 10px;
+}
+.palette h3 {
+  margin: 10px 3px 2px;
+  color: #53617a;
+}
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.palette .color-grid button {
+  min-width: 0;
+  padding: 3px;
+  position: relative;
+  border: none;
+  height: clamp(36px, 5.6dvh, 46px);
+  min-height: 0;
+  border-radius: 10px;
+}
+.color-grid i {
+  height: 100%;
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px #12284c14;
+}
+.palette .color-grid button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  box-shadow: inset 0 0 0 2px #345adc;
+}
+.palette .color-grid svg {
+  position: absolute;
+  background: #192743c9;
+  padding: 2px;
+  border-radius: 50%;
+  color: white;
+  stroke-width: 3px;
+}
+.palette form {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  margin: 14px 3px 0;
+}
+.palette label {
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid #dbe1ea;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.palette label:focus-within {
+  outline: 2px solid #305ee9;
+}
+.pick-custom {
+  position: relative;
+  white-space: nowrap;
+}
+.pick-custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  height: 100%;
+  width: 100%;
+  cursor: pointer;
+}
+.palette .hex-field {
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+  color: #738097;
+}
+.hex-field i {
+  margin-right: 4px;
+}
+.hex-field input {
+  color: #25334c;
+  width: 100%;
+  min-width: 0;
+  font: 16px monospace;
+  text-transform: uppercase;
+  padding: 0;
+  border: none;
+  outline: none;
+}
+.palette form button {
+  height: 42px;
+  flex: none;
+  padding: 6px clamp(12px, 4vw, 22px);
+}
+@media (max-width: 360px) {
+  .palette label {
+    padding: 0 6px;
+  }
+  .palette form,
+  .palette .paint-target {
+    gap: 4px;
+  }
+  .palette .color-grid button {
+    padding: 2px;
+  }
+}
+@media (max-height: 660px) {
+  dialog:has(.palette) {
+    max-height: 96dvh;
+  }
+  .dialogBody:has(.palette) {
+    padding-block: 8px 12px;
+  }
+  .palette,
+  .palette h3,
+  .palette form {
+    margin-top: 5px;
+  }
+  .palette .paint-target {
+    margin-bottom: 6px;
+  }
+  .palette form {
+    padding-top: 8px;
+  }
+  .palette .color-grid button {
+    height: 34px;
+  }
+}

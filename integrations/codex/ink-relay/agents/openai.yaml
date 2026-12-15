@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ink Relay 手绘板"
+  short_description: "优先查看 iPad 当前未保存的草稿，也能按会话读取手绘历史"
+  default_prompt: "用 $ink-relay 看手绘板，简述 iPad 当前草稿的内容。"

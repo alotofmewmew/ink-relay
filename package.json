@@ -1,0 +1,43 @@
+{
+  "name": "ink-relay",
+  "version": "0.2.0-beta.1",
+  "description": "A personal Windows and iPad sketch relay with optional Codex integration",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "format": "prettier --write src server test scripts integrations/codex/ink-relay/scripts vite.config.mjs index.html",
+    "format:check": "prettier --check src server test scripts integrations/codex/ink-relay/scripts vite.config.mjs index.html",
+    "check:source": "node scripts/check-source.mjs",
+    "build": "tsc --noEmit && vite build && node scripts/fonts.mjs",
+    "start": "node server/index.mjs",
+    "push": "node scripts/push.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:codex": "node test/codex-smoke.mjs",
+    "test:ui": "node test/browser.mjs"
+  },
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
+    "lucide-react": "^0.550.0",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.0",
+    "@types/react-dom": "^18.3.0",
+    "playwright-core": "^1.56.0",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3",
+    "vite": "^7.2.0"
+  },
+  "overrides": {
+    "nanoid@3.3.3": "3.3.20",
+    "nanoid@4.0.2": "5.1.16",
+    "lodash-es": "4.18.1",
+    "katex": "0.18.2"
+  }
+}

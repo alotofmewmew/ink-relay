@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f7f8fa" />
+    <title>Ink Relay · 手绘板</title>
+    <link rel="icon" href="/ink.svg" />
+  </head>
+  <body style="margin: 0">
+    <div id="root">
+      <div
+        style="
+          display: grid;
+          place-items: center;
+          min-height: 100vh;
+          background: #f7f8fa;
+          color: #18253c;
+          text-align: center;
+          font:
+            16px/1.6 system-ui,
+            sans-serif;
+        "
+      >
+        <div style="padding: 24px">
+          <strong style="font-size: 22px">Ink Relay</strong>
+          <p id="startup" role="status">已连接到电脑，正在启动…</p>
+          <a href="" id="retry" style="color: #305ee9">重新载入</a>
+          <noscript>请为本页启用 JavaScript。</noscript>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
