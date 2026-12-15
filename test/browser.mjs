@@ -20,6 +20,22 @@ async function waitBoard(status, id = thread.id) {
   assert.fail("Expected " + status + ", saw " + result.status);
 }
 
+// A new preview replaces the previous file. Recheck thread scope on each
+// attempt instead of holding a path across asynchronous history operations.
+async function draftBytes(previous) {
+  for (let i = 0; i < 60; i++) {
+    const frame = await waitBoard("draft");
+    try {
+      const bytes = await readFile(frame.path);
+      if (!previous || !bytes.equals(previous)) return bytes;
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    await new Promise((done) => setTimeout(done, 100));
+  }
+  assert.fail("No readable updated draft");
+}
+
 const root = await mkdtemp(join(tmpdir(), "ink-web-"));
 await mkdir("test-results", { recursive: true });
 const remote = "127.0.0.2";
@@ -191,14 +207,11 @@ try {
   await pad.getByRole("status").filter({ hasText: "已关联，回到会话说「看手绘板」" }).waitFor();
   assert.equal(calls[0].id, thread.id);
   await waitBoard("other-thread", "other");
-  const previous = await waitBoard("draft");
   const stored = await readBoard({ root, thread: thread.id, history: true });
   assert.equal(stored.images[0].state, "linked");
-  const before = await readFile(previous.path);
+  const before = await draftBytes();
   await pad.mouse.click(750, 500);
-  await pad.waitForTimeout(1400);
-  const changed = await waitBoard("draft");
-  assert.notDeepEqual(await readFile(changed.path), before);
+  assert.notDeepEqual(await draftBytes(before), before);
   assert.equal(
     (await readBoard({ root, thread: thread.id, history: true })).images[0].path,
     stored.images[0].path
@@ -237,7 +250,7 @@ try {
   await pad.getByRole("status").filter({ hasText: "已放入会话，回到电脑继续" }).waitFor();
   await draw();
   await pad.waitForTimeout(1300);
-  const draftBefore = await readFile((await waitBoard("draft")).path);
+  const draftBefore = await draftBytes();
   const historyBefore = await readdir(join(root, "history"));
   const samples = process.env.INK_RELAY_TEST_IMAGES
     ? JSON.parse(process.env.INK_RELAY_TEST_IMAGES)
@@ -282,7 +295,7 @@ try {
   await btn(pad, "替换当前草稿").click();
   await btn(pad, "返回").click();
   await btn(pad, "关闭").click();
-  assert.deepEqual(await readFile((await waitBoard("draft")).path), draftBefore);
+  assert.deepEqual(await draftBytes(), draftBefore);
   assert.deepEqual(await readdir(join(root, "history")), historyBefore);
   await btn(pad, "收图").click();
   await btn(pad, "下一张").click();
