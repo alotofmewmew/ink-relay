@@ -33,6 +33,10 @@ Open [the local board](http://127.0.0.1:4862/), draw a line and click **仅保�
 
 If the tray compiler is unavailable, run the commands above without `--local` to serve the board on the LAN without the global hotkey.
 
+## Update from an earlier beta
+
+Save any important drafts first. In the Windows tray menu choose **退出** (Quit), extract the [new source ZIP](https://github.com/alotofmewmew/ink-relay/releases) to a fresh folder and run `Start Ink Relay.cmd` there. Refresh Safari once the board is running. Reusing a folder with an old `dist` directory can leave the previous board in place.
+
 ## Optional Codex integration
 
 Sign in to Codex on the PC. Review and copy the [read-only skill](integrations/codex/ink-relay) into `%USERPROFILE%\.codex\skills\ink-relay` or the skills directory under your custom `CODEX_HOME`. Reopen Codex if needed.

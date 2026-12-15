@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { desktopImages } from "./desktop.mjs";
 import { desktopPalette, expectPaint } from "./palette.mjs";
+import { continuousWriting } from "./pen.mjs";
 import { chromium } from "playwright-core";
 import { mkdtemp, mkdir, readFile, rm, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -175,6 +176,9 @@ try {
   await expectPaint(pad, "freedraw", "#9254ff");
   const unbound = await waitBoard("draft");
   assert.equal(unbound.scope, "unbound");
+  const beforeWriting = await draftBytes();
+  await continuousWriting(pad, client);
+  assert.notDeepEqual(await draftBytes(beforeWriting), beforeWriting);
   assert.deepEqual(await readdir(join(root, "history")), []);
   assert.equal(calls.length, 0);
   await btn(pad, "选择会话").click();

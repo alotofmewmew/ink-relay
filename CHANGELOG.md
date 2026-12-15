@@ -1,5 +1,12 @@
 # Changes · 更新记录
 
+## 0.2.0-beta.2 · iPad handwriting · 2026-12-16
+
+- Prioritize pen strokes and erasing over resting touches on the tablet. Defer preview export until the pen pauses.
+- 修复平板笔模式下手掌接触画布导致的连续丢笔。手写和擦除时优先处理笔输入，短暂停笔后再导出预览。
+- Added a 12-stroke browser regression test that checks the saved stroke count and dimensions while a hand rests on the canvas.
+- 新增 12 笔连续书写测试，核对落掌、移动和抬掌时写入草稿的笔数与笔画尺寸。
+
 ## 0.2.0-beta.1 · Source preview
 
 - Personal Windows and iPad sketch tool with optional Codex integration. Source distribution only.

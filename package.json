@@ -1,6 +1,6 @@
 {
   "name": "ink-relay",
-  "version": "0.2.0-beta.1",
+  "version": "0.2.0-beta.2",
   "description": "A personal Windows and iPad sketch relay with optional Codex integration",
   "license": "MIT",
   "private": true,

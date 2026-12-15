@@ -50,6 +50,7 @@ import {
 } from "./DesktopImages";
 import { InboxGallery, useInbox, type Delivery } from "./Inbox";
 import { Palette, PaletteLinks, type Paint } from "./Palette";
+import { prioritizePen } from "./pen";
 import "@excalidraw/excalidraw/index.css";
 import "./style.css";
 import "./palette.css";
@@ -96,6 +97,7 @@ const format = (stamp: number) =>
     minute: "2-digit",
   });
 const toTarget = (t: Thread): Target => ({ id: t.id, name: t.project + " / " + t.name });
+const penSettleMs = 220;
 const err = (e: unknown) => (e instanceof Error ? e.message : "连接失败");
 async function api<T = unknown>(
   path: string,
@@ -228,6 +230,19 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
     }
   }, [panel, latest, unread]);
   const stage = useRef<HTMLElement>(null);
+  const previewAfter = useRef(0);
+  useEffect(() => {
+    if (info.host) return;
+    previewAfter.current = 0;
+    return prioritizePen(
+      stage.current!,
+      () => editor.current,
+      (active) => {
+        // Avoid starting an expensive PNG export in the middle of handwriting.
+        previewAfter.current = active ? Infinity : performance.now() + penSettleMs;
+      }
+    );
+  }, [info.host, version]);
   const picker = useRef<HTMLInputElement>(null);
   const [paint, setPaint] = useState<Paint>("strokeColor");
   const ink = useRef<HTMLElement>(null);
@@ -354,6 +369,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
       info.host ||
       previewBusy.current ||
       !previewChanged.current ||
+      performance.now() < previewAfter.current ||
       !ed ||
       ed.getAppState().isLoading ||
       document.hidden
@@ -389,7 +405,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
     let settle = 0;
     const afterStroke = () => {
       clearTimeout(settle);
-      settle = window.setTimeout(pumpPreview, 140);
+      settle = window.setTimeout(pumpPreview, penSettleMs + 10);
     };
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("pointerup", afterStroke);
