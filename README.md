@@ -10,7 +10,7 @@ This is a small personal tool. You're welcome to try it or reuse parts of it. Th
 
 ## Try it on one PC
 
-Use Windows and [Node.js](https://nodejs.org/) 22.14 or newer. I test with Node.js 24. Extract the source into a writable directory. Open PowerShell there and run the following commands.
+Use Windows and [Node.js](https://nodejs.org/) 22.14 or newer. I test with Node.js 24. Extract the source into a writable directory without a `#` anywhere in its path. That character interferes with the Vite build. Open PowerShell there and run the following commands.
 
 ```powershell
 npm.cmd ci --ignore-scripts

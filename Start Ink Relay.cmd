@@ -7,6 +7,11 @@ where npm.cmd >nul 2>&1
 if errorlevel 1 goto neednode
 node -e "const [major,minor]=process.versions.node.split('.').map(Number);process.exit(major>22||(major===22&&minor>=14)?0:1)"
 if errorlevel 1 goto neednode
+node -e "process.exit(process.cwd().includes('#')?1:0)"
+if errorlevel 1 (
+  echo The web build cannot run in a path containing #. Extract Ink Relay to a different folder.
+  goto finisherror
+)
 if not exist node_modules\vite\package.json (
   echo [1/3] Installing dependencies from package-lock.json...
   call npm ci --ignore-scripts --no-audit --no-fund

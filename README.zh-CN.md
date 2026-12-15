@@ -10,6 +10,8 @@
 
 画布使用 [Excalidraw](https://github.com/excalidraw/excalidraw)。Windows 提供局域网页面、预览、草图存储和本地 Codex 连接。iPad 只需 Safari 和触控笔。
 
+请将源码完整解压到可写目录。整个路径中请避开 `#`，否则 Vite 可能找不到画板入口。
+
 ## 只在电脑上试用
 
 安装 [Node.js](https://nodejs.org/) 22.14 以上版本，建议 24。在解压后的项目目录打开 PowerShell，依次运行以下命令。使用 `npm.cmd` 可以避免 PowerShell 对脚本执行策略的限制。
