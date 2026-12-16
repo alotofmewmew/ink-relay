@@ -10,9 +10,9 @@ Windows is on the left and the iPad is on the right. Blue arrows go to the table
 
 ![电脑显示示意二维码，iPad 上的 Wi-Fi 和对勾表示已连接。](images/01-pairing.png)
 
-让两台设备连到同一可信局域网。在电脑的 Ink Relay 网页点「配对 iPad」，用 iPad 相机扫码，在 Safari 打开画板。图中的二维码仅作示意。
+让两台设备连到同一可信局域网。在电脑的 Ink Relay 网页点「配对设备」，用手机或平板扫码，在 Safari 或 Chrome 打开画板。图中的二维码仅作示意。
 
-Connect both devices to the same trusted LAN. Scan the code shown by Ink Relay on your PC and open the board in Safari. The drawing above is a placeholder.
+Connect both devices to the same trusted LAN. Scan the code shown by Ink Relay on your PC and open the board in Safari or Chrome. The drawing above is a placeholder.
 
 ## 02　随画随取 · Read an unsaved sketch
 

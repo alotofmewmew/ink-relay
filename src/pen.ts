@@ -11,6 +11,7 @@ export function prioritizePen(
   const touches = new Map<number, HTMLCanvasElement>();
   const palms = new Set<number>();
   let pen: PointerEvent | undefined;
+  let touchActive = false;
 
   function cancelTouches() {
     for (const [pointerId, canvas] of touches) {
@@ -42,12 +43,24 @@ export function prioritizePen(
         palms.delete(id);
         if (!(target instanceof HTMLCanvasElement && stage.contains(target))) return;
         if (pen) palms.add(id);
-        else touches.set(id, target);
+        else {
+          touches.set(id, target);
+          // Leave one- and two-finger gestures to Excalidraw. Only defer
+          // preview export until all fingers leave the drawing surface.
+          if (!touchActive && editor()?.getAppState().penMode === false) {
+            touchActive = true;
+            stroke(true);
+          }
+        }
       }
       const ignored = palms.has(id);
-      if (type === "pointerup" || type === "pointercancel") {
+      if (type === "pointerup" || type === "pointercancel" || type === "lostpointercapture") {
         touches.delete(id);
-        palms.delete(id);
+        if (type !== "lostpointercapture") palms.delete(id);
+        if (touchActive && !touches.size) {
+          touchActive = false;
+          stroke(false);
+        }
       }
       if (ignored) {
         if (event.cancelable) event.preventDefault();
@@ -81,9 +94,24 @@ export function prioritizePen(
     }
   }
 
+  function drawTouch(event: TouchEvent) {
+    // Chromium can treat a fast stroke as a fling and swallow the next tap.
+    // The editor handles drawing and pinch through pointer events. Keep normal
+    // browser behavior for buttons, menus and text fields outside the canvas.
+    if (
+      event.cancelable &&
+      event.target instanceof HTMLCanvasElement &&
+      editor()?.getAppState().penMode === false
+    ) {
+      event.preventDefault();
+    }
+  }
+
   function reset() {
     finishPen();
     cancelTouches();
+    if (touchActive) stroke(false);
+    touchActive = false;
     palms.clear();
   }
   const events = [
@@ -96,11 +124,13 @@ export function prioritizePen(
   const gestures = ["gesturestart", "gesturechange", "gestureend"];
   for (const name of events) window.addEventListener(name, pointer, true);
   for (const name of gestures) stage.addEventListener(name, gesture, true);
+  stage.addEventListener("touchstart", drawTouch, { capture: true, passive: false });
   window.addEventListener("blur", reset);
   document.addEventListener("visibilitychange", reset);
   return () => {
     for (const name of events) window.removeEventListener(name, pointer, true);
     for (const name of gestures) stage.removeEventListener(name, gesture, true);
+    stage.removeEventListener("touchstart", drawTouch, true);
     window.removeEventListener("blur", reset);
     document.removeEventListener("visibilitychange", reset);
   };

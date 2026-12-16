@@ -1,0 +1,240 @@
+/* Keep the same editor and undo stack across rotations and toolbar changes. */
+.phone > header,
+.phone > footer {
+  gap: 8px;
+  padding: 5px 12px;
+}
+.phone .brand {
+  font-size: 17px;
+  gap: 7px;
+}
+.phone .brand img {
+  width: 28px;
+}
+.phone .status {
+  display: flex;
+  font-size: 0;
+  gap: 0;
+}
+.phone > header nav {
+  gap: 3px;
+}
+.phone > header button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+}
+.phone > header svg {
+  width: 21px;
+  height: 21px;
+}
+.phone > header .inbox-button span {
+  display: inline;
+}
+.phone .inbox-button b {
+  top: 0;
+}
+.phone > footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-block: 8px;
+}
+.phone > footer .feedback {
+  display: none;
+}
+.phone > footer button {
+  min-height: 44px;
+  padding: 8px 10px;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.phone > footer .target {
+  max-width: none;
+}
+.phone > footer .target span {
+  flex: 1;
+  text-align: left;
+}
+.phone .actions {
+  gap: 7px;
+}
+.phone main .excalidraw {
+  /* The outer shell already accounts for display cutouts. */
+  --sat: 0px;
+  --sar: 0px;
+  --sab: 0px;
+  --sal: 0px;
+}
+.phone.simple .excalidraw .App-top-bar {
+  --editor-container-padding: 8px;
+}
+.phone.simple .excalidraw .App-top-bar :is(.mobile-misc-tools-container, .HintViewer),
+.phone.simple .App-toolbar--mobile .App-toolbar__divider,
+.phone.simple .App-toolbar--mobile .App-toolbar__extra-tools-trigger,
+.phone.simple
+  .App-toolbar--mobile
+  label:has(
+    input:is(
+      [data-testid="toolbar-diamond"],
+      [data-testid="toolbar-line"],
+      [data-testid="toolbar-image"]
+    )
+  ) {
+  display: none;
+}
+.phone.simple .excalidraw .App-toolbar--mobile {
+  padding: 4px;
+  border-radius: 16px;
+  width: auto;
+  box-shadow:
+    0 3px 14px #29355c12,
+    0 0 0 1px #19274d0e;
+}
+.phone.simple .App-toolbar--mobile .Stack {
+  gap: 0;
+}
+.phone.simple .App-toolbar--mobile label:has([data-testid="toolbar-freedraw"]) {
+  order: -2;
+}
+.phone.simple .App-toolbar--mobile label:has([data-testid="toolbar-eraser"]) {
+  order: -1;
+}
+.phone.simple .App-toolbar--mobile .ToolIcon .ToolIcon__icon {
+  width: clamp(39px, (100vw - 40px) / 7, 48px);
+  height: 44px;
+  border-radius: 12px;
+}
+.phone.simple .App-toolbar--mobile .ToolIcon input:checked + .ToolIcon__icon {
+  color: #2152d5;
+  background: #e8efff;
+}
+.phone.simple .App-toolbar--mobile .ToolIcon svg,
+.phone.simple .App-toolbar-content button:is(.ToolIcon, .main-menu-trigger) svg {
+  width: 20px;
+  height: 20px;
+}
+.phone.simple .App-toolbar-content button:is(.ToolIcon, .main-menu-trigger) {
+  min-width: clamp(40px, 13vw, 44px);
+  min-height: 44px;
+}
+.phone.simple .excalidraw .App-bottom-bar > .Island:not(:has(.App-mobile-menu, .dropdown-menu)) {
+  min-width: 0;
+  width: fit-content;
+  margin-inline: auto;
+  border-radius: 16px;
+  box-shadow:
+    0 3px 14px #29355c12,
+    0 0 0 1px #19274d0e;
+}
+.phone.simple .App-toolbar-content {
+  padding: 4px;
+  gap: 4px;
+}
+.phone .excalidraw .App-toolbar-content .dropdown-menu-container {
+  max-height: calc(100dvh - 205px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.phone .hint {
+  gap: 7px;
+  font-size: 13px;
+  color: #75849d;
+}
+.phone .hint > svg {
+  color: #5678dc;
+  padding: 12px;
+  width: 56px;
+  height: 56px;
+  background: #f1f5ff;
+  border-radius: 18px;
+  margin-bottom: 6px;
+}
+.phone .hint strong {
+  font-size: 17px;
+  color: #465571;
+}
+.phone .toast {
+  bottom: 82px;
+}
+.phone dialog:has(.phone-menu) {
+  width: min(100%, 500px);
+  max-width: 100%;
+  max-height: calc(100dvh - env(safe-area-inset-top) - 10px);
+  margin: auto auto 0;
+  border-radius: 22px 22px 0 0;
+}
+.phone-menu {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.phone-quick {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 10px;
+}
+.phone .phone-quick button {
+  background: #f4f6fb;
+  padding: 12px 0;
+  font-size: 13px;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 14px;
+}
+.phone .phone-quick svg {
+  width: 21px;
+  height: 21px;
+  color: var(--blue);
+}
+.phone-modes {
+  display: grid;
+  gap: 6px;
+}
+.phone .phone-modes button {
+  border-color: var(--border);
+  min-height: 60px;
+  text-align: left;
+  justify-content: start;
+  gap: 10px;
+  border-radius: 14px;
+}
+.phone .phone-modes [aria-pressed="true"] {
+  background: #eff4ff;
+  border-color: #b6caff;
+  color: #214dcc;
+}
+.phone-modes button span {
+  flex: 1;
+}
+.phone-modes small {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+}
+.phone .phone-switch {
+  margin-top: 10px;
+  color: var(--blue);
+  justify-content: center;
+}
+.phone .phone-switch > svg:last-child {
+  margin-left: 0;
+}
+@media (max-width: 370px) {
+  .phone > header,
+  .phone > footer {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .phone > footer button {
+    padding-inline: 7px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) {
+  .phone > header,
+  .phone > footer {
+    padding-block: 1px;
+  }
+  .phone.simple .App-toolbar--mobile .ToolIcon .ToolIcon__icon {
+    height: 38px;
+  }
+}

@@ -204,7 +204,7 @@ export async function createRelay({
       return send({ ok: true });
     }
     if (isHost && route === "POST inbox") {
-      if (!device) return fail("请先配对 iPad", 409);
+      if (!device) return fail("请先配对手机或平板", 409);
       const session = device;
       const payload = json(await body(req, 48 * 1024 * 1024));
       if (device !== session) return fail("设备已切换，请重试", 409);
@@ -235,14 +235,14 @@ export async function createRelay({
     }
     if (!post && path === "/api/shot/" + shot?.id && shot) return send(shot.bytes, 200, "image/png");
     if (route === "POST preview") {
-      if (isHost) return fail("只接收平板预览", 403);
+      if (isHost) return fail("只接收移动端预览", 403);
       // Older iPad pages publish an unbound preview until their next reload.
       const target = req.headers["x-ink-target"] || null;
       if (target && target !== "~new" && !/^[a-z0-9_-]{1,128}$/i.test(target))
         return fail("预览目标无效");
       const session = device;
       const bytes = await body(req, 4 * 1024 * 1024);
-      if (!hasPad() || device !== session) return fail("平板已断开", 409);
+      if (!hasPad() || device !== session) return fail("移动设备已断开", 409);
       const frame = bytes.length ? { id: newId(), bytes: checkImage(bytes) } : null;
       const update = cache.publish(frame, target);
       preview = frame;

@@ -24,24 +24,26 @@ npm.cmd start -- --local
 
 Open [the local board](http://127.0.0.1:4862/), draw a line and click **仅保存** (Save). **保存目录** opens the folder with a PNG and an editable Excalidraw file. Press Ctrl + C to stop. This mode only listens on loopback.
 
-## Draw on an iPad
+## Draw on a phone or tablet
 
 1. Stop the command-line server. Double-click `Start Ink Relay.cmd` on Windows. On first use it installs dependencies, builds the board and compiles a tray app with the Windows .NET Framework compiler. Setup needs internet access.
-2. Connect both devices to the same trusted LAN. On the PC click **配对 iPad** (Pair) and scan the QR code with the iPad. Check that the IP address belongs to the intended network.
-3. Drag an image onto the PC canvas, click **发到 iPad** (Send), then choose it under **收图** (Inbox) on the iPad. Or take a screenshot with Win + Shift + S and send it with Ctrl + Alt + I while the tray app is running.
-4. Draw in Safari. Use **预览** (Preview) on the PC to check the live draft. Tap **仅保存** on the iPad to keep a version on disk. Use **退出** (Quit) in the tray menu to stop the service.
+2. Connect both devices to the same trusted LAN. On the PC click **配对设备** (Pair device) and scan the code with your phone or tablet. Use Safari on iOS or Chrome on Android. Pairing a new device replaces the previous one. Save important drafts on the old device first.
+3. Drag an image onto the PC canvas, click **发到设备** (Send), then choose it under **收图** (Inbox) on the paired device. Or take a screenshot with Win + Shift + S and send it with Ctrl + Alt + I while the tray app is running.
+4. Draw in the mobile browser. Use **预览** (Preview) on the PC to check the live draft. Tap **仅保存** on your device to keep a version on disk. Use **退出** (Quit) in the tray menu to stop the service.
+
+On a phone, draw with one finger or a passive capacitive stylus. Drag with two fingers to pan and pinch to zoom. Use **…** for a new canvas, screenshots, history, fitting the drawing on screen and switching to the full toolbar. You can also switch to pen-only input for a supported active stylus. Tablets default to pen mode. Input preferences stay in each browser.
 
 If the tray compiler is unavailable, run the commands above without `--local` to serve the board on the LAN without the global hotkey.
 
 ## Update from an earlier beta
 
-Save any important drafts first. In the Windows tray menu choose **退出** (Quit), extract the [new source ZIP](https://github.com/alotofmewmew/ink-relay/releases) to a fresh folder and run `Start Ink Relay.cmd` there. Refresh Safari once the board is running. Reusing a folder with an old `dist` directory can leave the previous board in place.
+Save any important drafts first. In the Windows tray menu choose **退出** (Quit), extract the [new source ZIP](https://github.com/alotofmewmew/ink-relay/releases) to a fresh folder and run `Start Ink Relay.cmd` there. Refresh the mobile browser once the board is running. Reusing a folder with an old `dist` directory can leave the previous board in place.
 
 ## Optional Codex integration
 
 Sign in to Codex on the PC. Review and copy the [read-only skill](integrations/codex/ink-relay) into `%USERPROFILE%\.codex\skills\ink-relay` or the skills directory under your custom `CODEX_HOME`. Reopen Codex if needed.
 
-Keep Safari in the foreground and type `$ink-relay` or `看手绘板` in a conversation to read the latest iPad preview. Select a conversation on the iPad to limit which thread can retrieve the draft through the skill. Without a selection, any local thread can ask for it.
+Keep the mobile board in the foreground and type `$ink-relay` or `看手绘板` in a conversation to read its latest preview. Select a conversation on the board to limit which thread can retrieve the draft through the skill. Without a selection, any local thread can ask for it.
 
 **放入会话** (Place in conversation) saves the image and tries to attach it without starting a model turn. When the desktop app owns the thread, use the skill to read the associated image. The integration is experimental and depends on the installed Codex version. Copying an image from **历史** (History) is the manual fallback.
 

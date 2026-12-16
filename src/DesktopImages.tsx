@@ -238,10 +238,10 @@ export function FileChoices({
       {paired ? (
         <button className="send-files accent" disabled={busy} onClick={send}>
           {busy ? <LoaderCircle className="spin" /> : <Send />}
-          {items.length === 1 ? "仅发送图片到 iPad" : "发送全部 " + items.length + " 张到 iPad"}
+          {items.length === 1 ? "仅发送图片到设备" : "发送全部 " + items.length + " 张到设备"}
         </button>
       ) : (
-        <small>配对 iPad 后可直接发送图片。</small>
+        <small>配对手机或平板后可直接发送图片。</small>
       )}
     </div>
   );

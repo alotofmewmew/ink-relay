@@ -1,5 +1,11 @@
 # Changes · 更新记录
 
+## Unreleased · 未发布
+
+- Phones start with finger and capacitive stylus input. Pan with two fingers and pinch to zoom. Switch to pen mode or the full toolbar from **…**.
+- 手机默认可用手指和普通电容笔画图，支持双指平移和缩放。精简工具栏保留 7 个常用工具，在「…」切换完整工具栏或手写笔防误触。
+- 电脑端统一使用「配对设备」与「发到设备」。重新扫码仍会替换原设备。
+
 ## 0.2.0-beta.2 · iPad handwriting · 2026-12-16
 
 - Prioritize pen strokes and erasing over resting touches on the tablet. Defer preview export until the pen pauses.

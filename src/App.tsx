@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
-import { Excalidraw, getSceneVersion, MainMenu } from "@excalidraw/excalidraw";
+import { CaptureUpdateAction, Excalidraw, getSceneVersion, MainMenu } from "@excalidraw/excalidraw";
 import {
   ArrowUpRight,
   Check,
   ChevronDown,
   ChevronRight,
   Copy,
+  Ellipsis,
   FolderSearch,
   FilePlus2,
   FolderOpen,
@@ -51,9 +52,11 @@ import {
 import { InboxGallery, useInbox, type Delivery } from "./Inbox";
 import { Palette, PaletteLinks, type Paint } from "./Palette";
 import { prioritizePen } from "./pen";
+import { MobileMenu, useMobile } from "./Mobile";
 import "@excalidraw/excalidraw/index.css";
 import "./style.css";
 import "./palette.css";
+import "./mobile.css";
 
 export type Info = { host: boolean; paired: boolean; shot?: string; root?: string; hotkey: boolean };
 type Thread = { id: string; name: string; project: string; updated: number };
@@ -70,6 +73,7 @@ type Row = {
   thread?: Thread;
 };
 type Panel =
+  | "mobile"
   | "palette"
   | "files"
   | "inbox"
@@ -191,6 +195,7 @@ export function App({ info }: { info: Info }) {
   return <Board info={info} initial={initial} />;
 }
 function Board({ info, initial }: { info: Info; initial: LocalScene }) {
+  const mobile = useMobile(info.host);
   const { inkTarget, ...initialScene } = initial;
   const [scene, setScene] = useState<Scene>(initialScene),
     [version, setVersion] = useState(0),
@@ -316,6 +321,10 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
     api<Row[]>("history")
       .then(setRows)
       .catch((e) => setProblem(err(e)));
+  function openHistory() {
+    setPanel("history");
+    void loadHistory();
+  }
   const receive = async (id: string) => {
     const res = await fetch("/api/shot/" + id);
     if (!res.ok) throw Error("截图已更新，请再试一次");
@@ -358,7 +367,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
         setShot(data.shot);
         if (!info.host && !editor.current?.getSceneElements().length)
           receive(data.shot).catch((e) => notify(err(e)));
-        else if (!info.host) notify("收到电脑截图，点「截图」打开");
+        else if (!info.host) notify("收到电脑截图，可在「电脑截图」中打开");
       }
     };
     return () => stream.close();
@@ -419,7 +428,9 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
   function changed() {
     const ed = editor.current;
     if (!ed) return;
-    const stroke = ed.getAppState().currentItemStrokeColor;
+    const state = ed.getAppState();
+    if (!state.isLoading && state.penDetected) mobile.rememberMode(state.penMode);
+    const stroke = state.currentItemStrokeColor;
     if (ink.current && ink.current.dataset.ink !== stroke) {
       ink.current.dataset.ink = stroke;
       ink.current.style.setProperty("--ink", stroke);
@@ -442,6 +453,11 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
     editor.current = ed;
     requestAnimationFrame(() => {
       if (ed !== editor.current) return;
+      // Excalidraw resets penDetected when restoring a finger-enabled scene.
+      // Keep our input choice even if a stylus reports itself as a real pen.
+      if (!info.host && !ed.getAppState().penDetected) {
+        ed.updateScene({ appState: { penDetected: true }, captureUpdate: CaptureUpdateAction.NEVER });
+      }
       ed.setActiveTool({ type: "freedraw" });
       if (scene.elements?.length)
         ed.scrollToContent(undefined, { fitToContent: true, viewportZoomFactor: 0.83 });
@@ -537,7 +553,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
           !signal.aborted &&
           items.every((row) => data.items.some((f) => f.id === row.id && f.received))
         ) {
-          notify("iPad 已收到 " + items.length + " 张图片");
+          notify("设备已收到 " + items.length + " 张图片");
           return;
         }
       } catch {
@@ -560,7 +576,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
         items: list.map((f) => ({ name: f.name, png: f.url.split(",")[1] })),
       });
       if (images) close();
-      notify(connected ? "已发送，等待 iPad 接收" : "已排队，iPad 重连后可在「收图」查看");
+      notify(connected ? "已发送，等待设备接收" : "已排队，设备重连后可在「收图」查看");
       if (connected) void checkReceipt(items);
     } catch (e) {
       if (images) setProblem(err(e));
@@ -574,7 +590,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
       const image = await preparePng(blob, "截图");
       await api("shot", image.blob);
       close();
-      notify("已发送，iPad 可接收截图");
+      notify("已发送，手机或平板可接收截图");
     } catch (e) {
       setProblem(err(e));
     }
@@ -631,7 +647,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
   }
   const host = info.host;
   return (
-    <div className="app">
+    <div className={mobile.phone ? "app phone" + (mobile.full ? "" : " simple") : "app"}>
       <header>
         <Brand />
         <span className={"status " + (online && !previewFailed ? "ok" : "")}>
@@ -649,10 +665,12 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
             <i ref={ink} className="color-ring" />
             <span>选色板</span>
           </button>
-          <button title="新画布" aria-label="新画布" disabled={saving} onClick={() => replace({})}>
-            <FilePlus2 />
-            <span>新画布</span>
-          </button>
+          {!mobile.phone && (
+            <button title="新画布" aria-label="新画布" disabled={saving} onClick={() => replace({})}>
+              <FilePlus2 />
+              <span>新画布</span>
+            </button>
+          )}
           {host && (
             <>
               <input
@@ -692,26 +710,32 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
               {unread && <b>{incoming.length}</b>}
             </button>
           )}
-          <button
-            title={host ? "发送截图" : "截图"}
-            aria-label="截图"
-            className={shot && !host ? "dot" : ""}
-            onClick={() => setPanel("shot")}
-          >
-            <ScanLine />
-            <span>{host ? "发截图" : "截图"}</span>
-          </button>
-          <button
-            title="历史草图"
-            aria-label="历史草图"
-            onClick={() => {
-              setPanel("history");
-              void loadHistory();
-            }}
-          >
-            <History />
-            <span>历史</span>
-          </button>
+          {mobile.phone ? (
+            <button
+              className={shot ? "dot" : ""}
+              aria-label="更多"
+              title="更多"
+              onClick={() => setPanel("mobile")}
+            >
+              <Ellipsis />
+            </button>
+          ) : (
+            <>
+              <button
+                title={host ? "发送截图" : "电脑截图"}
+                aria-label="截图"
+                className={shot && !host ? "dot" : ""}
+                onClick={() => setPanel("shot")}
+              >
+                <ScanLine />
+                <span>{host ? "发截图" : "截图"}</span>
+              </button>
+              <button title="历史草图" aria-label="历史草图" onClick={openHistory}>
+                <History />
+                <span>历史</span>
+              </button>
+            </>
+          )}
           {host && (
             <>
               <button
@@ -724,29 +748,29 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
                 <span>预览</span>
               </button>
               <button
-                title="配对 iPad"
-                aria-label="配对 iPad"
+                title="配对手机或平板"
+                aria-label="配对设备"
                 className={paired ? "" : "accent"}
                 onClick={() => pair()}
               >
                 <QrCode />
-                <span>{paired ? "已配对" : "配对 iPad"}</span>
+                <span>{paired ? "已配对" : "配对设备"}</span>
               </button>
               <button
                 className="solid send-pad"
-                aria-label="发到 iPad"
+                aria-label="发到设备"
                 title={
                   empty
                     ? "打开图片或画草图后可发送"
                     : paired
-                      ? "发送当前画布到 iPad 收图"
-                      : "请先配对 iPad"
+                      ? "发送当前画布到手机或平板"
+                      : "请先配对设备"
                 }
                 disabled={empty || fileBusy || !online}
                 onClick={() => void pushToPad()}
               >
                 {sending ? <LoaderCircle className="spin" /> : <Send />}
-                <span>发到 iPad</span>
+                <span>发到设备</span>
               </button>
             </>
           )}
@@ -767,7 +791,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
               currentItemStrokeColor: "#202736",
               currentItemRoughness: 0,
               ...scene.appState,
-              penMode: !host,
+              penMode: mobile.penOnly,
               penDetected: !host,
             },
           }}
@@ -789,13 +813,15 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
           <div className="drop-cover">
             <ImagePlus />
             <strong>松开以置入图片</strong>
-            <span>最多 8 张，可在电脑编辑或发送到 iPad</span>
+            <span>最多 8 张，可在电脑编辑或发送到设备</span>
           </div>
         )}
         {empty && !dragging && (
           <div className="hint">
             <PenLine />
-            <strong>{host ? "在这里画草图" : "用 Pencil 开始画"}</strong>
+            <strong>
+              {host ? "在这里画草图" : mobile.penOnly ? "用手写笔开始画" : "用手指或电容笔开始画"}
+            </strong>
             <span>
               {host ? (
                 <>
@@ -808,6 +834,8 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
                     选择图片
                   </button>
                 </>
+              ) : mobile.phone && !mobile.penOnly ? (
+                "双指移动和缩放画布"
               ) : (
                 "画完在电脑说「看手绘板」，无需保存"
               )}
@@ -823,7 +851,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
       <footer>
         <button className="target" onClick={openTargets} aria-label="选择会话">
           <MessagesSquare />
-          <span>{target?.name || "选择 Codex 会话"}</span>
+          <span>{target?.name || (mobile.phone ? "选会话" : "选择 Codex 会话")}</span>
           <ChevronDown />
         </button>
         <div className="feedback">
@@ -863,15 +891,16 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
         <Dialog
           title={
             {
+              mobile: "更多",
               palette: "选色板",
               files: "置入图片",
               inbox: "收图",
-              pair: "配对 iPad",
+              pair: "配对手机或平板",
               history: "历史草图",
               targets: "选择 Codex 会话",
               projects: "新建会话",
-              shot: host ? "发送截图到 iPad" : "电脑截图",
-              preview: "iPad 实时预览",
+              shot: host ? "发送截图到设备" : "电脑截图",
+              preview: "设备实时预览",
               replace: "切换画布前保存？",
             }[panel]
           }
@@ -879,6 +908,38 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
           wide={panel === "preview" || (panel === "inbox" && !!incoming.length)}
         >
           {problem && <p className="warn">{problem}</p>}
+          {panel === "mobile" && (
+            <MobileMenu
+              penOnly={mobile.penOnly}
+              full={mobile.full}
+              empty={empty}
+              saving={saving}
+              shot={!!shot}
+              onMode={(penMode) => {
+                editor.current?.updateScene({
+                  appState: { penMode, penDetected: true },
+                  captureUpdate: CaptureUpdateAction.NEVER,
+                });
+                mobile.rememberMode(penMode);
+                returnToBoard();
+              }}
+              onTools={() => {
+                if (mobile.full) editor.current?.setActiveTool({ type: "freedraw" });
+                mobile.toggleTools();
+                returnToBoard();
+              }}
+              onNew={() => replace({})}
+              onHistory={openHistory}
+              onShot={() => setPanel("shot")}
+              onFit={() => {
+                editor.current?.scrollToContent(undefined, {
+                  fitToContent: true,
+                  viewportZoomFactor: 0.8,
+                });
+                returnToBoard();
+              }}
+            />
+          )}
           {panel === "palette" && editor.current && (
             <Palette editor={editor.current} initial={paint} done={returnToBoard} />
           )}
@@ -908,17 +969,20 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
           {panel === "pair" && (
             <>
               <p>
-                用同一可信局域网内的 iPad 扫码，在 Safari 打开。二维码 3 分钟内有效，配对后可收藏页面。
+                用同一可信局域网内的手机或平板扫码。建议用 Safari 或 Chrome 打开，二维码 3 分钟内有效。
               </p>
+              {paired && (
+                <p className="warn">已配对一台设备。扫码将替换原设备，请先保存原设备上的重要草稿。</p>
+              )}
               {qr && (
                 <>
                   <img alt="一次性配对码" className="qr" src={qr.qr} />
                   <div className="center">{qr.url}</div>
                   {!paired && (
                     <p>
-                      扫码超时？请让 iPad 连接电脑所在路由器的主 Wi-Fi。常见的 /24
-                      家庭网络中，平板地址应为 <b>{qr.ip.split(".").slice(0, 3).join(".")}.x</b>。在
-                      Safari 打开 <b>{qr.url}ink.svg</b> 应能看到蓝色图标。
+                      扫码超时？请连接电脑所在路由器的主 Wi-Fi。常见的 /24 家庭网络中，设备地址应为{" "}
+                      <b>{qr.ip.split(".").slice(0, 3).join(".")}.x</b>。在 浏览器打开{" "}
+                      <b>{qr.url}ink.svg</b> 应能看到蓝色图标。
                     </p>
                   )}
                   {qr.addresses.length > 1 && (
@@ -930,7 +994,7 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
                   )}
                 </>
               )}
-              <p>{paired ? "已配对一台设备。重新扫码会替换原设备。" : "等待配对"}</p>
+              {!paired && <p>等待配对</p>}
               <div className="section">
                 <button className="accent" onClick={() => pair(qr?.ip)}>
                   <RefreshCw />
@@ -1124,9 +1188,9 @@ function Board({ info, initial }: { info: Info; initial: LocalScene }) {
           )}
           {panel === "preview" &&
             (preview ? (
-              <img className="image" alt="平板画面" src={"/api/preview?v=" + preview} />
+              <img className="image" alt="设备画面" src={"/api/preview?v=" + preview} />
             ) : (
-              <p>等待 iPad 落笔。这里只显示画布内容。</p>
+              <p>等待手机或平板落笔。这里只显示画布内容。</p>
             ))}
           {panel === "replace" && (
             <>

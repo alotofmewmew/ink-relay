@@ -68,14 +68,14 @@ export async function desktopImages({ host, pad, port, shot, btn }) {
   const ack = (n) =>
     host
       .getByRole("status")
-      .filter({ hasText: "iPad 已收到 " + n + " 张图片" })
+      .filter({ hasText: "设备已收到 " + n + " 张图片" })
       .waitFor();
   const first = "test-results/host1280.png";
   const second = "test-results/drawing.png";
   await host.setViewportSize({ width: 1280, height: 860 });
   await host.waitForTimeout(400);
   assert.equal(await btn(pad, "置入图片").count(), 0);
-  assert.ok(await btn(host, "发到 iPad").isDisabled());
+  assert.ok(await btn(host, "发到设备").isDisabled());
   await drop(first, true);
   const opened = await expectElements(["image"]);
   assert.equal(opened[0].locked, false);
@@ -83,7 +83,7 @@ export async function desktopImages({ host, pad, port, shot, btn }) {
   assert.equal((await list()).length, before.length);
   await host.waitForTimeout(600);
   await shot(host, "pc-opened");
-  await btn(host, "发到 iPad").click();
+  await btn(host, "发到设备").click();
   await ack(1);
   const original = (await list())[0];
   assert.equal(original.name, "host1280");
@@ -93,7 +93,7 @@ export async function desktopImages({ host, pad, port, shot, btn }) {
   await host.mouse.move(705, 475, { steps: 18 });
   await host.mouse.up();
   await expectElements(["image", "freedraw"]);
-  await btn(host, "发到 iPad").click();
+  await btn(host, "发到设备").click();
   await host.getByRole("status").filter({ hasText: "已发送" }).waitFor();
   await ack(1);
   const annotated = (await list())[0];
@@ -141,7 +141,7 @@ export async function desktopImages({ host, pad, port, shot, btn }) {
     );
     if (width === 390 || width === 1280) await shot(host, "pc-import" + width);
   }
-  await btn(host, "发送全部 2 张到 iPad").click();
+  await btn(host, "发送全部 2 张到设备").click();
   await ack(2);
   const batch = await list();
   assert.deepEqual(

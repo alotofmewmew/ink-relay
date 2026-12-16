@@ -41,7 +41,7 @@ async function start() {
     const [{ createRoot }, { App }] = await Promise.all([import("react-dom/client"), import("./App")]);
     createRoot(document.getElementById("root")!).render(<App info={info} />);
   } catch {
-    message.textContent = "已连接到电脑，但画板资源载入失败。请重新载入，仍失败请检查 Safari 版本。";
+    message.textContent = "已连接到电脑，但画板资源载入失败。请重新载入，仍失败请检查浏览器版本。";
   } finally {
     clearTimeout(slow);
   }

@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 import { desktopImages } from "./desktop.mjs";
 import { desktopPalette, expectPaint } from "./palette.mjs";
 import { continuousWriting } from "./pen.mjs";
+import { phoneBoard } from "./mobile.mjs";
 import { chromium } from "playwright-core";
 import { mkdtemp, mkdir, readFile, rm, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -76,8 +77,12 @@ const btn = (p, name) => p.getByRole("button", { name, exact: true });
 async function shot(page, name) {
   await page.screenshot({ path: "test-results/" + name + ".png" });
 }
-async function prepare(touch) {
-  const page = await browser.newPage({ hasTouch: touch, viewport: { width: 1280, height: 850 } });
+async function prepare(touch, mobile = false) {
+  const page = await browser.newPage({
+    hasTouch: touch,
+    isMobile: mobile,
+    viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 850 },
+  });
   page.setDefaultTimeout(10000);
   page.on("pageerror", (e) => {
     errors.push(e.message);
@@ -132,9 +137,24 @@ try {
   await host.goto("http://127.0.0.1:" + port);
   await host.waitForSelector(".excalidraw canvas");
   await widths(host, "host");
-  await btn(host, "配对 iPad").click();
+  await btn(host, "配对设备").click();
   await host.waitForSelector(".qr");
   await host.getByText(/ink\.svg/).waitFor();
+  const phone = await prepare(true, true);
+  await phone.goto(pairingURL);
+  try {
+    await phoneBoard({ phone, btn, shot, waitBoard });
+  } catch (e) {
+    await shot(phone, "phone-error");
+    throw e;
+  } finally {
+    await phone.close();
+  }
+  await host.getByText(/扫码将替换原设备/).waitFor();
+  const refreshed = host.waitForResponse((res) => res.url().endsWith("/api/qr") && res.ok());
+  await btn(host, "刷新二维码").click();
+  await refreshed;
+  await host.waitForSelector(".qr");
   pad = await prepare(true);
   // Pairing must finish even when the much larger whiteboard bundle cannot load.
   const failEditor = /\/assets\/[\w-]+\.css$/;
